@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Field OS</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #111b2e;
+      --surface-2: #18233a;
+      --border: #26344f;
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
+      --accent: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 18, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header h1 { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.6px; cursor: pointer; }
+    .hdr-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip.accent { border-color: var(--accent); color: var(--accent); background: transparent; }
+    .chip.green { border-color: var(--green); color: var(--green); background: rgba(16, 185, 129, 0.12); }
+
+    main { max-width: 680px; margin: 0 auto; padding: 18px 16px 64px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .center-wrap { max-width: 380px; margin: 48px auto 0; }
+    .center-wrap h2 { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 4px; }
+    .sub { font-size: 0.82rem; color: var(--muted); }
+    .center { text-align: center; }
+
+    label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    label:first-of-type { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 420px) {
+      .grid3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0b1220;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn.green { background: var(--green); }
+    .btn.red { background: var(--red); color: #fff; }
+    .btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.inline { width: auto; min-height: 32px; margin-top: 0; padding: 0 10px; font-size: 0.74rem; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .err { color: var(--red); font-size: 0.8rem; margin-top: 10px; min-height: 16px; text-align: center; }
+
+    .code-box {
+      text-align: center;
+      font-size: 1.6rem;
+      letter-spacing: 10px;
+      font-weight: 800;
+      min-height: 56px;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+
+    /* Shift Banner */
+    .shift-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .shift-banner.active { border-color: var(--green); background: rgba(16, 185, 129, 0.08); }
+    .shift-timer { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .job-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .job-row:hover { border-color: var(--accent); }
+    .job-name { font-size: 0.96rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot.active { background: var(--green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.7); }
+    .dot.todo { background: #94a3b8; }
+    .dot.overdue { background: var(--red); box-shadow: 0 0 8px rgba(239, 68, 68, 0.7); }
+    .dot.done { background: var(--green); opacity: 0.55; }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--accent);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge.done, .badge.prog { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+    .badge.overdue { background: rgba(239, 68, 68, 0.16); color: var(--red); }
+    .badge.todo { background: var(--surface-2); color: #cbd5e1; }
+    .badge.conf { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 10px; text-align: center; }
+    .stat-val { font-size: 1.05rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .green-t { color: var(--green); }
+    .red-t { color: var(--red); }
+    .accent-t { color: var(--accent); }
+    .blue-t { color: #93c5fd; }
+
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    summary {
+      list-style: none;
+      padding: 13px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--muted); font-size: 1.1rem; font-weight: 400; }
+    details[open] summary::after { content: "−"; }
+    details[open] summary { border-bottom: 1px solid var(--border); }
+    .drawer-body { padding: 14px 16px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .tabs.four { grid-template-columns: repeat(4, 1fr); }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); }
+    .otab, .jpanel { display: none; }
+    .otab.active, .jpanel.active { display: block; }
+
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .item-row:last-child { border-bottom: none; }
+    .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .photo-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .photo-tile img { width: 100%; height: 74px; object-fit: cover; display: block; }
+    .photo-tile .cap { font-size: 0.68rem; color: var(--muted); padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .legend { display: flex; gap: 14px; font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; padding-left: 2px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Progress & Breakdown Bars */
+    .prog-track { width: 100%; height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 8px 0; display: flex; }
+    .prog-fill { height: 100%; transition: width 0.25s ease; }
+    .cat-row { margin-bottom: 10px; }
+    .cat-hdr { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; }
+    .filter-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .filter-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(245, 158, 11, 0.1); }
+
+    /* Profile Cards */
+    .profile-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .profile-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .profile-name { font-size: 0.94rem; font-weight: 800; }
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 8px; font-size: 0.74rem; color: var(--muted); }
+    .profile-grid b { color: var(--text); font-weight: 600; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #0b1220;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 9px 18px;
+      border-radius: 999px;
+      display: none;
+      z-index: 50;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      header, main, .toast, .no-print { display: none !important; }
+      .modal-backdrop.open { position: static; background: #fff; display: block; padding: 0; }
+      .modal { border: none; background: #fff; color: #000; max-width: 100%; box-shadow: none; }
+      .meta, .stat-lbl { color: #333; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="appHeader" style="display:none;">
+    <h1 onclick="goTo('jobs')">FIELD OS</h1>
+    <div class="hdr-right">
+      <button type="button" class="chip" onclick="goTo('jobs')">Main Menu</button>
+      <button type="button" id="hdrMetricsBtn" class="chip accent" style="display:none;" onclick="openOwnerTab('overview')">Metrics</button>
+      <button type="button" id="hdrAssignBtn" class="chip accent" style="display:none;" onclick="openOwnerTab('jobs')">Manage Jobs</button>
+      <button type="button" class="chip" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. LOGIN -->
+    <section id="screen-login" class="screen active">
+      <div class="center-wrap">
+        <h2>FIELD OS</h2>
+        <p class="sub center" style="margin-bottom:18px;">Choose your version or sign in</p>
+        <div class="card">
+          <div class="grid2" style="margin-bottom:10px;">
+            <button type="button" class="btn" style="margin-top:0;" onclick="quickLogin('owner')">Owner Sign In</button>
+            <button type="button" class="btn ghost" style="margin-top:0;" onclick="quickLogin('crew')">Crew Sign In</button>
+          </div>
+          <label>Username</label>
+          <input id="loginUser" type="text" value="owner" placeholder="owner or crew" onkeydown="if(event.key==='Enter') doLogin()" />
+          <label>Password</label>
+          <input id="loginPass" type="password" value="1234" placeholder="1234 or 1111" onkeydown="if(event.key==='Enter') doLogin()" />
+          <button type="button" class="btn green" onclick="doLogin()">Log In</button>
+          <div id="loginErr" class="err"></div>
+        </div>
+        <p class="meta center">Owner: owner / 1234 &nbsp;·&nbsp; Crew: crew / 1111</p>
+      </div>
+    </section>
+
+    <!-- 2. CODE SCREEN -->
+    <section id="screen-code" class="screen">
+      <div class="center-wrap">
+        <h2 id="codeHeading">Enter Code</h2>
+        <p id="codeSub" class="sub center" style="margin-bottom:18px;">Your personal 4-digit access code</p>
+        <div class="card">
+          <input id="codeInput" class="code-box" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') submitCode()" />
+          <button type="button" class="btn" onclick="submitCode()">Continue</button>
+          <div id="codeErr" class="err"></div>
+        </div>
+        <p id="codeHint" class="meta center">Owner: 1234 &nbsp;·&nbsp; Crew: 1111</p>
+        <div class="center" style="margin-top:14px;">
+          <button type="button" class="link-btn" onclick="logout()">← Back to Login</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. JOBS SCREEN (OWNER & CREW) -->
+    <section id="screen-jobs" class="screen">
+      <div class="topbar">
+        <div>
+          <h2 style="font-size:1.15rem; font-weight:800;">Jobs</h2>
+          <p id="jobsDate" class="meta"></p>
+        </div>
+        <span id="roleBadge" class="badge">Crew</span>
+      </div>
+
+      <!-- One-Button Shift Clock In / Out Banner -->
+      <div id="shiftBanner" class="shift-banner">
+        <div>
+          <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">Daily Shift</div>
+          <div id="shiftStatusText" class="shift-timer">Not Clocked In</div>
+          <div id="shiftSubText" class="meta">Tap to start your shift timestamp</div>
+        </div>
+        <button type="button" id="shiftBtn" class="btn green inline" style="min-height:40px; padding:0 16px;" onclick="toggleShift()">Clock In</button>
+      </div>
+
+      <!-- Collapsible Recent Shifts + 2-Week Pay Period -->
+      <details id="shiftHistoryDrawer" style="margin-bottom:14px;">
+        <summary>Recent Shifts &amp; 2-Week Pay Period (<span id="shiftPeriodHrs">0.0</span> hrs)</summary>
+        <div class="drawer-body" id="shiftHistoryBody"></div>
+      </details>
+
+      <!-- Jobs Screen Tabs -->
+      <div class="tabs">
+        <button type="button" id="jtabBtn-todo" class="tab-btn active" onclick="setJobsTab('todo')">
+          To Do (<span id="countTodo">0</span>)
+        </button>
+        <button type="button" id="jtabBtn-active" class="tab-btn" onclick="setJobsTab('active')">
+          Active (<span id="countActive">0</span>)
+        </button>
+        <button type="button" id="jtabBtn-receipts" class="tab-btn" onclick="setJobsTab('receipts')">
+          Receipts
+        </button>
+        <button type="button" id="jtabBtn-fcalc" class="tab-btn" onclick="setJobsTab('fcalc')">
+          Field Calc
+        </button>
+        <button type="button" id="jtabBtn-truck" class="tab-btn" onclick="setJobsTab('truck')">
+          Truck
+        </button>
+      </div>
+
+      <div id="jpanel-todo" class="jpanel active">
+        <div class="legend">
+          <span><span class="dot active"></span> Active</span>
+          <span><span class="dot todo"></span> To Do</span>
+          <span><span class="dot overdue"></span> Overdue</span>
+        </div>
+        <div id="jobsListTodo"></div>
+      </div>
+
+      <div id="jpanel-active" class="jpanel">
+        <div id="jobsListActive"></div>
+      </div>
+
+      <div id="jpanel-receipts" class="jpanel">
+        <div class="card">
+          <div class="card-title">Log Receipt / Purchase</div>
+          <div class="grid2">
+            <div>
+              <label>Amount ($)</label>
+              <input id="recAmt" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="recCat">
+                <option value="Fuel">Fuel / Gas</option>
+                <option value="Parts">Parts</option>
+                <option value="Materials">Materials</option>
+                <option value="Supplies">Supplies</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <label>Job (Optional)</label>
+          <select id="recJob"></select>
+          <label>Note / Vendor</label>
+          <input id="recNote" type="text" placeholder="e.g., Sheetz, Home Depot..." />
+          <label>Receipt Photo (Optional)</label>
+          <input id="recPhoto" type="file" accept="image/*" capture="environment" />
+          <button type="button" class="btn green" onclick="saveQuickReceipt()">Save Receipt</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Receipts</div>
+          <div id="recList"></div>
+        </div>
+      </div>
+
+      <!-- Crew-Safe Field Calculator (Gas, Materials, Supply Check) -->
+      <div id="jpanel-fcalc" class="jpanel">
+        <div class="card">
+          <div class="card-title">Gas / Fuel Estimator</div>
+          <div class="grid3">
+            <div>
+              <label>Round-Trip Miles</label>
+              <input id="fcMiles" type="number" step="1" value="40" oninput="calcCrewField()" />
+            </div>
+            <div>
+              <label>Truck MPG</label>
+              <input id="fcMpg" type="number" step="0.5" value="15" oninput="calcCrewField()" />
+            </div>
+            <div>
+              <label>Gas $/Gal</label>
+              <input id="fcGasPrice" type="number" step="0.01" value="3.45" oninput="calcCrewField()" />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="stat">
+              <div id="fcGalOut" class="stat-val blue-t">0.0 gal</div>
+              <div class="stat-lbl">Fuel Needed</div>
+            </div>
+            <div class="stat">
+              <div id="fcFuelCostOut" class="stat-val accent-t">$0.00</div>
+              <div class="stat-lbl">Est. Fuel Cost</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Material / Coverage Calculator</div>
+          <div class="grid3">
+            <div>
+              <label>Area (sq ft)</label>
+              <input id="fcArea" type="number" step="1" value="1000" oninput="calcCrewField()" />
+            </div>
+            <div>
+              <label>Sq Ft per Unit</label>
+              <input id="fcCov" type="number" step="1" value="250" oninput="calcCrewField()" />
+            </div>
+            <div>
+              <label>Cost / Unit ($)</label>
+              <input id="fcUnitCost" type="number" step="0.01" value="18.00" oninput="calcCrewField()" />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:12px;">
+            <div class="stat">
+              <div id="fcUnitsOut" class="stat-val green-t">0 units</div>
+              <div class="stat-lbl">Bags / Gallons Needed</div>
+            </div>
+            <div class="stat">
+              <div id="fcMatCostOut" class="stat-val accent-t">$0.00</div>
+              <div class="stat-lbl">Est. Material Cost</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Quick Supply Check</div>
+          <div class="grid2">
+            <input id="fcSupName" type="text" placeholder="Item (e.g., Trimmer line)" />
+            <input id="fcSupQty" type="text" placeholder="Qty (e.g., 2 spools)" />
+          </div>
+          <button type="button" class="btn ghost" onclick="addCrewSupply()">+ Add Supply Item</button>
+          <div id="fcSupList" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Truck & Equipment Inspection Tab -->
+      <div id="jpanel-truck" class="jpanel">
+        <div class="tabs" style="grid-template-columns:1fr 1fr; margin-bottom:12px;">
+          <button type="button" id="trMode-bod" class="tab-btn active" onclick="setTruckMode('BOD')">BOD · Start of Day</button>
+          <button type="button" id="trMode-eod" class="tab-btn" onclick="setTruckMode('EOD')">EOD · End of Day</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="trFormTitle">BOD · Pre-Trip Truck &amp; Mileage</span>
+            <span id="trModeBadge" class="badge prog">BOD</span>
+          </div>
+          <label>Truck / Unit</label>
+          <input id="trUnit" type="text" placeholder="e.g., Truck #1 — F-150" />
+
+          <div id="trBodFields">
+            <label>Start Odometer Mileage</label>
+            <input id="trStartMi" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="calcTruckMiles()" />
+          </div>
+
+          <div id="trEodFields" style="display:none;">
+            <div class="grid3">
+              <div>
+                <label>Start Mi (BOD)</label>
+                <input id="trEodStartMi" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="calcTruckMiles()" />
+              </div>
+              <div>
+                <label>End Mileage</label>
+                <input id="trEndMi" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="calcTruckMiles()" />
+              </div>
+              <div>
+                <label>Trip Miles</label>
+                <div id="trTotalMi" class="stat" style="padding:9px 6px; font-weight:800; color:#93c5fd;">0.0 mi</div>
+              </div>
+            </div>
+            <div class="grid2">
+              <div>
+                <label>Gas Cost ($)</label>
+                <input id="trGasCost" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
+              </div>
+              <div>
+                <label>Gallons (Optional)</label>
+                <input id="trGasGal" type="number" step="0.01" inputmode="decimal" placeholder="0.0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="trCheckTitle">BOD Pre-Trip Inspection Checklist</div>
+          <div id="trBodChecks" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.84rem;">
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-bod-chk" data-label="Tires & Pressure" style="width:18px; min-height:18px;" /> Tires &amp; Pressure
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-bod-chk" data-label="Lights & Signals" style="width:18px; min-height:18px;" /> Lights &amp; Signals
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-bod-chk" data-label="Brakes & Fluid" style="width:18px; min-height:18px;" /> Brakes &amp; Fluid
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-bod-chk" data-label="Engine Oil & Coolant" style="width:18px; min-height:18px;" /> Engine Oil &amp; Coolant
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-bod-chk" data-label="Mirrors & Wipers" style="width:18px; min-height:18px;" /> Mirrors &amp; Wipers
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-bod-chk" data-label="Hitch / Straps / Load" style="width:18px; min-height:18px;" /> Hitch / Straps / Load
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-bod-chk" data-label="First Aid & Fire Ext." style="width:18px; min-height:18px;" /> First Aid &amp; Fire Ext.
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-bod-chk" data-label="Equipment Loaded" style="width:18px; min-height:18px;" /> Equipment Loaded
+            </label>
+          </div>
+
+          <div id="trEodChecks" style="display:none; grid-template-columns:1fr 1fr; gap:8px; font-size:0.84rem;">
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-eod-chk" data-label="All Tools Returned" style="width:18px; min-height:18px;" /> All Tools Returned
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-eod-chk" data-label="No New Body Damage" style="width:18px; min-height:18px;" /> No New Body Damage
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-eod-chk" data-label="Tires / Wheels OK" style="width:18px; min-height:18px;" /> Tires / Wheels OK
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-eod-chk" data-label="Lights & Signals OK" style="width:18px; min-height:18px;" /> Lights &amp; Signals OK
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-eod-chk" data-label="Truck Bed Cleared / Clean" style="width:18px; min-height:18px;" /> Truck Bed Cleared
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-eod-chk" data-label="No Fluid Leaks / Warning Lights" style="width:18px; min-height:18px;" /> No Leaks / Warn Lights
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-eod-chk" data-label="Fuel Logged / Ready" style="width:18px; min-height:18px;" /> Fuel Logged / Ready
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
+              <input type="checkbox" class="tr-eod-chk" data-label="Truck Locked & Keys In" style="width:18px; min-height:18px;" /> Truck Locked &amp; Keys In
+            </label>
+          </div>
+
+          <label style="margin-top:12px;">Broken Items / Maintenance / Issue Notes</label>
+          <textarea id="trNotes" placeholder="List anything broken, missing, leaking, or needing repair..."></textarea>
+          <button type="button" id="trSaveBtn" class="btn green" onclick="saveTruckLog()">Save BOD Report</button>
+        </div>
+
+        <!-- Auto-generated EOD Issue Report Card -->
+        <div id="trIssueReport" class="card" style="display:none; border-color:var(--red); background:rgba(239,68,68,0.08);">
+          <div class="card-title">
+            <span class="red-t">EOD Issue / Unchecked Report</span>
+            <span class="badge overdue">ACTION NEEDED</span>
+          </div>
+          <div id="trIssueReportBody" style="font-size:0.84rem; line-height:1.5;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Recent Truck Reports (BOD &amp; EOD)</div>
+          <div id="trLogList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. JOB DETAIL -->
+    <section id="screen-job-detail" class="screen">
+      <div class="topbar">
+        <button type="button" class="link-btn" onclick="goTo('jobs')">← Back to Jobs</button>
+        <span id="dBadge" class="badge">Scheduled</span>
+      </div>
+
+      <div class="card">
+        <h2 id="dTitle" style="font-size:1.15rem; font-weight:800;"></h2>
+        <p id="dLoc" class="meta"></p>
+        <p id="dClientNote" class="meta" style="color:var(--text); margin-top:6px;"></p>
+
+        <div class="grid3" style="margin-top:14px;">
+          <div class="stat">
+            <div id="dStarted" class="stat-val green-t" style="font-size:0.9rem;">—</div>
+            <div class="stat-lbl">Started</div>
+          </div>
+          <div class="stat">
+            <div id="dFinished" class="stat-val accent-t" style="font-size:0.9rem;">—</div>
+            <div class="stat-lbl">Finished</div>
+          </div>
+          <div class="stat">
+            <div id="dDuration" class="stat-val blue-t" style="font-size:0.9rem;">—</div>
+            <div class="stat-lbl">Duration</div>
+          </div>
+        </div>
+
+        <button type="button" id="dActionBtn" class="btn green" onclick="handleJobTimer()">Clock In / Start Job</button>
+        <div class="grid2" style="margin-top:8px;">
+          <button type="button" class="btn ghost" style="margin-top:0;" onclick="openInvoice()">Invoice / Receipt</button>
+          <button type="button" class="btn ghost" style="margin-top:0;" onclick="toggleJobPaid()">Toggle Paid</button>
+        </div>
+      </div>
+
+      <details open>
+        <summary>Notes, Crew &amp; Mileage</summary>
+        <div class="drawer-body">
+          <div class="grid2">
+            <div>
+              <label>People on Job</label>
+              <input id="dPeople" type="number" min="1" inputmode="numeric" />
+            </div>
+            <div>
+              <label>Mileage / Hours</label>
+              <input id="dMileage" type="number" step="0.1" inputmode="decimal" placeholder="0" />
+            </div>
+          </div>
+          <label>Work Notes</label>
+          <textarea id="dNotes" placeholder="What was done, issues, equipment..."></textarea>
+          <button type="button" class="btn ghost" onclick="saveJobDetails()">Save Notes</button>
+        </div>
+      </details>
+
+      <details>
+        <summary>Photos</summary>
+        <div class="drawer-body">
+          <div class="grid2">
+            <div>
+              <label>Type</label>
+              <select id="dPhotoType">
+                <option value="Before">Before</option>
+                <option value="After">After</option>
+                <option value="Reference">Reference</option>
+                <option value="Issue">Issue</option>
+              </select>
+            </div>
+            <div>
+              <label>Note</label>
+              <input id="dPhotoNote" type="text" placeholder="Optional" />
+            </div>
+          </div>
+          <label>Camera / Upload</label>
+          <input id="dPhotoInput" type="file" accept="image/*" capture="environment" />
+          <button type="button" class="btn" onclick="saveJobPhoto()">Add Photo</button>
+          <div id="dPhotoStrip" class="photos"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Log Expense / Receipt</summary>
+        <div class="drawer-body">
+          <div class="grid2">
+            <div>
+              <label>Amount ($)</label>
+              <input id="dExpAmt" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="dExpCat">
+                <option value="Fuel">Fuel</option>
+                <option value="Parts">Parts</option>
+                <option value="Supplies">Supplies</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <label>Note</label>
+          <input id="dExpNote" type="text" placeholder="Vendor or item" />
+          <button type="button" class="btn ghost" onclick="saveJobExpense()">Save Expense</button>
+        </div>
+      </details>
+
+      <details id="dOwnerDrawer" style="display:none; border-color:var(--accent);">
+        <summary>Owner: Edit / Delete Job</summary>
+        <div class="drawer-body">
+          <label>Job Title</label>
+          <input id="eTitle" type="text" />
+          <div class="grid2">
+            <div>
+              <label>Location</label>
+              <input id="eLoc" type="text" />
+            </div>
+            <div>
+              <label>Date</label>
+              <input id="eDate" type="text" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <label>Price ($)</label>
+              <input id="ePrice" type="number" step="0.01" inputmode="decimal" />
+            </div>
+            <div>
+              <label>Payment</label>
+              <select id="ePaid">
+                <option value="Unpaid">Unpaid</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </div>
+          </div>
+          <label>Client / Site Note</label>
+          <input id="eNote" type="text" />
+          <div class="grid2">
+            <button type="button" class="btn green" onclick="saveOwnerJobEdits()">Save</button>
+            <button type="button" class="btn red" onclick="deleteJob(activeJobId)">Delete</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 5. OWNER DASHBOARD -->
+    <section id="screen-owner" class="screen">
+      <div class="topbar">
+        <h2 style="font-size:1.15rem; font-weight:800;">Owner Dashboard</h2>
+        <button type="button" class="link-btn" onclick="goTo('jobs')">← Jobs</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="ownerTab('overview', this)">Overview</button>
+        <button type="button" class="tab-btn" onclick="ownerTab('jobs', this)">Jobs</button>
+        <button type="button" class="tab-btn" onclick="ownerTab('people', this)">People</button>
+        <button type="button" class="tab-btn" onclick="ownerTab('money', this)">Money</button>
+        <button type="button" class="tab-btn" onclick="ownerTab('calc', this)">Calc</button>
+      </div>
+
+      <div id="otab-overview" class="otab active">
+        <div class="card">
+          <div class="card-title">Backup &amp; Restore</div>
+          <div class="grid2">
+            <button type="button" class="btn ghost" style="margin-top:0;" onclick="exportBackup()">Export Backup (.json)</button>
+            <label class="btn ghost" style="margin-top:0; cursor:pointer;">
+              Import Backup (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="importBackup(this)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="otab-jobs" class="otab">
+        <details open>
+          <summary>+ Schedule New Job</summary>
+          <div class="drawer-body">
+            <label>Client Profile</label>
+            <select id="njClient" onchange="applyClient()"></select>
+            <label>Job Title</label>
+            <input id="njTitle" type="text" placeholder="e.g., 420 Oak St — Cut" />
+            <div class="grid2">
+              <div>
+                <label>Location</label>
+                <input id="njLoc" type="text" placeholder="Optional" />
+              </div>
+              <div>
+                <label>Price ($)</label>
+                <input id="njPrice" type="number" step="0.01" inputmode="decimal" placeholder="0" />
+              </div>
+            </div>
+            <div class="grid2">
+              <div>
+                <label>People</label>
+                <input id="njPeople" type="number" min="1" value="1" />
+              </div>
+              <div>
+                <label>Date</label>
+                <input id="njDate" type="text" />
+              </div>
+            </div>
+            <label>Note / Specs</label>
+            <input id="njNote" type="text" placeholder="Gate code, specs..." />
+            <button type="button" class="btn green" onclick="addJob()">Create Job</button>
+          </div>
+        </details>
+      </div>
+
+      <div id="otab-people" class="otab">
+        <div class="card">
+          <div class="card-title">Add Client Profile</div>
+          <label>Name</label>
+          <input id="cliName" type="text" placeholder="Smith Residence" />
+          <div class="grid2">
+            <div><label>Phone</label><input id="cliPhone" type="text" /></div>
+            <div><label>Email</label><input id="cliEmail" type="email" /></div>
+          </div>
+          <div class="grid2">
+            <div><label>Job Site Address</label><input id="cliLoc" type="text" /></div>
+            <div><label>Default Price ($)</label><input id="cliPrice" type="number" step="0.01" /></div>
+          </div>
+          <label>Permanent Note</label>
+          <input id="cliNote" type="text" />
+          <button type="button" class="btn green" onclick="addClient()">Save Client</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Add Employee Profile</div>
+          <div class="grid2">
+            <div><label>Legal Name</label><input id="empName" type="text" /></div>
+            <div><label>4-Digit PIN Code</label><input id="empCode" type="text" inputmode="numeric" maxlength="6" /></div>
+          </div>
+          <button type="button" class="btn" onclick="addEmployee()">Add Employee</button>
+        </div>
+      </div>
+
+      <div id="otab-money" class="otab">
+        <div class="card">
+          <div class="card-title">Log Quick Expense</div>
+          <div class="grid2">
+            <div><label>Amount ($)</label><input id="qmAmt" type="number" step="0.01" placeholder="0.00" /></div>
+            <div>
+              <label>Category</label>
+              <select id="qmCat">
+                <option value="Fuel">Fuel</option>
+                <option value="Parts">Parts</option>
+                <option value="Supplies">Supplies</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <label>Note</label>
+          <input id="qmNote" type="text" placeholder="Vendor or item" />
+          <button type="button" class="btn green" onclick="addQuickMoneyExpense()">Add Expense</button>
+        </div>
+      </div>
+
+      <div id="otab-calc" class="otab">
+        <div class="card">
+          <div class="card-title">Job Quote Calculator</div>
+          <div class="grid3">
+            <div><label>Hours</label><input id="jcHours" type="number" step="0.5" value="2" oninput="calcOwnerJob()" /></div>
+            <div><label>Rate ($/hr)</label><input id="jcRate" type="number" step="1" value="50" oninput="calcOwnerJob()" /></div>
+            <div><label>Crew Size</label><input id="jcCrew" type="number" min="1" value="1" oninput="calcOwnerJob()" /></div>
+          </div>
+          <div class="grid3">
+            <div><label>Gas ($)</label><input id="jcGas" type="number" step="0.01" value="15" oninput="calcOwnerJob()" /></div>
+            <div><label>Materials ($)</label><input id="jcMat" type="number" step="0.01" value="0" oninput="calcOwnerJob()" /></div>
+            <div><label>Equip/OH ($)</label><input id="jcEq" type="number" step="0.01" value="10" oninput="calcOwnerJob()" /></div>
+          </div>
+          <div class="grid2" style="margin-top:10px;">
+            <input id="jcCustomName" type="text" placeholder="Custom item" />
+            <input id="jcCustomAmt" type="number" step="0.01" placeholder="$" />
+          </div>
+          <button type="button" class="btn ghost" onclick="addCalcCustomItem()">+ Add Custom Cost</button>
+          <div id="jcCustomList" style="margin-top:8px;"></div>
+          <div class="grid2" style="margin-top:10px;">
+            <div><label>Target Margin (%)</label><input id="jcMargin" type="number" step="1" value="30" oninput="calcOwnerJob()" /></div>
+            <label style="display:flex; align-items:center; gap:8px; margin-top:26px; color:var(--text);">
+              <input id="jcCardFee" type="checkbox" style="width:18px; min-height:18px;" onchange="calcOwnerJob()" /> Include Card Fee
+            </label>
+          </div>
+          <div class="grid3" style="margin-top:12px;">
+            <div class="stat"><div id="jcOutCost" class="stat-val red-t">$0.00</div><div class="stat-lbl">Total Cost</div></div>
+            <div class="stat"><div id="jcOutQuote" class="stat-val green-t">$0.00</div><div class="stat-lbl">Quote</div></div>
+            <div class="stat"><div id="jcOutProfit" class="stat-val accent-t">$0.00</div><div class="stat-lbl">Profit</div></div>
+          </div>
+          <button type="button" class="btn" onclick="useQuoteInNewJob()">Use Quote in New Job</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONFIDENTIAL INVOICE / RECEIPT MODAL -->
+  <div id="invoiceModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 style="font-size:1.05rem; font-weight:800;">Invoice / Receipt</h3>
+        <span class="badge conf">CONFIDENTIAL</span>
+      </div>
+      <div id="invoiceBody" style="font-size:0.86rem; line-height:1.55;"></div>
+      <p class="meta" style="margin-top:12px; border-top:1px solid var(--border); padding-top:8px;">
+        CONFIDENTIAL — FOR CLIENT ONLY. This receipt is intended solely for the named customer.
+      </p>
+      <div class="grid2 no-print" style="margin-top:12px;">
+        <button type="button" class="btn green" style="margin-top:0;" onclick="emailCustomerInvoice()">✉ Email Receipt</button>
+        <button type="button" class="btn ghost" style="margin-top:0;" onclick="copyCustomerInvoice()">Copy Text</button>
+      </div>
+      <div class="grid2 no-print" style="margin-top:8px;">
+        <button type="button" class="btn ghost" style="margin-top:0;" onclick="window.print()">Print / PDF</button>
+        <button type="button" class="btn ghost" style="margin-top:0;" onclick="closeInvoice()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'field_os_v1';
+      var ACCOUNTS = {
+        owner: { pass: '1234', role: 'owner' },
+        crew:  { pass: '1111', role: 'employee' }
+      };
+
+      var yesterday = new Date(Date.now() - 86400000).toLocaleDateString();
+      var today = new Date().toLocaleDateString();
+
+      var defaultStore = {
+        ownerCode: '1234',
+        employees: [
+          { id: 'emp-1', name: 'Crew Member', code: '1111', role: 'Field Tech', rate: 20, phone: '', email: '', emerg: '', start: '' }
+        ],
+        clients: [
+          { id: 'cli-1', name: '100 Main St — Smith', contact: 'John Smith', location: '100 Main St', billing: '', phone: '555-0100', email: 'smith@example.com', default_price: 65, gate: '', pay: 'Card', freq: 'Weekly', note: 'Back gate unlocked on Tuesdays.' },
+          { id: 'cli-2', name: '250 Pine Ave — Jones', contact: 'Sarah Jones', location: '250 Pine Ave', billing: '', phone: '555-0199', email: 'jones@example.com', default_price: 50, gate: '', pay: 'Check', freq: 'Bi-Weekly', note: 'Watch dog in side yard.' }
+        ],
+        jobs: [
+          {
+            id: 'job-1', client_id: 'cli-1', title: '100 Main St — Weekly Cut', location: '100 Main St',
+            client_note: 'Back gate unlocked on Tuesdays.', date: today,
+            status: 'Scheduled', time_started: null, time_started_ms: null, time_finished: null, time_finished_ms: null,
+            worked_by: '', people_count: 2, mileage: '', notes: '', price: 65, paid_status: 'Unpaid'
+          },
+          {
+            id: 'job-2', client_id: 'cli-2', title: '250 Pine Ave — Trim & Blow', location: '250 Pine Ave',
+            client_note: 'Watch dog in side yard.', date: yesterday,
+            status: 'Scheduled', time_started: null, time_started_ms: null, time_finished: null, time_finished_ms: null,
+            worked_by: '', people_count: 1, mileage: '', notes: '', price: 50, paid_status: 'Unpaid'
+          }
+        ],
+        photos: [],
+        expenses: [],
+        shifts: [],
+        activeShift: null,
+        calcCustom: [],
+        crewSupplies: [],
+        truckLogs: []
+      };
+
+      var store = loadStore();
+      var session = { user: '', role: '', name: '' };
+      var activeJobId = null;
+      var moneyFilter = 'all';
+      var shiftTickTimer = null;
+
+      function loadStore() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultStore));
+          var parsed = JSON.parse(raw);
+          return Object.assign(JSON.parse(JSON.stringify(defaultStore)), parsed);
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultStore));
+        }
+      }
+
+      function saveStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (e) {}
+      }
+
+      function uid(prefix) {
+        return prefix + '-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      }
+
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.style.display = 'none'; }, 2200);
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function money(n) {
+        return '$' + (Number(n) || 0).toFixed(2);
+      }
+
+      function getJob(id) {
+        return store.jobs.find(function (j) { return j.id === id; });
+      }
+
+      function getClient(id) {
+        return store.clients.find(function (c) { return c.id === id; });
+      }
+
+      function isOverdue(job) {
+        if (job.status === 'Completed' || job.status === 'In Progress') return false;
+        var jd = new Date(job.date);
+        var t = new Date();
+        t.setHours(0, 0, 0, 0);
+        return !isNaN(jd.getTime()) && jd < t;
+      }
+
+      function fmtDuration(ms) {
+        if (!ms || ms < 0) return '—';
+        var totalMin = Math.floor(ms / 60000);
+        var h = Math.floor(totalMin / 60);
+        var m = totalMin % 60;
+        var s = Math.floor((ms % 60000) / 1000);
+        if (h > 0) return h + 'h ' + m + 'm';
+        if (m > 0) return m + 'm ' + s + 's';
+        return s + 's';
+      }
+
+      // ===== NAVIGATION =====
+      function goTo(screen) {
+        document.querySelectorAll('.screen').forEach(function (el) { el.classList.remove('active'); });
+        var target = document.getElementById('screen-' + screen);
+        if (target) target.classList.add('active');
+
+        var hdr = document.getElementById('appHeader');
+        hdr.style.display = (screen === 'login' || screen === 'code') ? 'none' : 'flex';
+
+        var isOwner = session.role === 'owner';
+        document.getElementById('hdrMetricsBtn').style.display = isOwner ? 'inline-flex' : 'none';
+        document.getElementById('hdrAssignBtn').style.display = isOwner ? 'inline-flex' : 'none';
+
+        if (screen === 'jobs') renderJobs();
+        if (screen === 'job-detail') renderJobDetail();
+        if (screen === 'owner') renderOwner();
+      }
+
+      function ownerTab(tabName, btn) {
+        document.querySelectorAll('#screen-owner .tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.otab').forEach(function (p) { p.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+        var panel = document.getElementById('otab-' + tabName);
+        if (panel) panel.classList.add('active');
+        renderOwner();
+      }
+
+      function openOwnerTab(tabName) {
+        goTo('owner');
+        var btns = document.querySelectorAll('#screen-owner .tab-btn');
+        var map = { overview: 0, jobs: 1, people: 2, money: 3, calc: 4 };
+        ownerTab(tabName, btns[map[tabName] || 0]);
+      }
+
+      function setJobsTab(name) {
+        document.querySelectorAll('#screen-jobs .tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.jpanel').forEach(function (p) { p.classList.remove('active'); });
+        document.getElementById('jtabBtn-' + name).classList.add('active');
+        document.getElementById('jpanel-' + name).classList.add('active');
+        if (name === 'receipts') renderReceipts();
+        if (name === 'fcalc') { calcCrewField(); renderCrewSupplies(); }
+        if (name === 'truck') renderTruckLogs();
+      }
+
+      // ===== AUTH =====
+      function quickLogin(roleKey) {
+        document.getElementById('loginUser').value = roleKey;
+        document.getElementById('loginPass').value = ACCOUNTS[roleKey].pass;
+        doLogin();
+      }
+
+      function doLogin() {
+        var u = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+        var p = (document.getElementById('loginPass').value || '').trim();
+        var acct = ACCOUNTS[u];
+        if (!acct || acct.pass !== p) {
+          document.getElementById('loginErr').textContent = 'Invalid username or password.';
+          return;
+        }
+        document.getElementById('loginErr').textContent = '';
+        session = { user: u, role: acct.role, name: acct.role === 'owner' ? 'Owner' : 'Crew' };
+        document.getElementById('codeInput').value = '';
+        document.getElementById('codeErr').textContent = '';
+        goTo('code');
+      }
+
+      function submitCode() {
+        var code = (document.getElementById('codeInput').value || '').trim();
+        if (session.role === 'owner') {
+          if (code === store.ownerCode) {
+            session.name = 'Owner';
+            goTo('jobs');
+            return;
+          }
+        } else {
+          var emp = (store.employees || []).find(function (e) { return e.code === code; });
+          if (emp) {
+            session.name = emp.name;
+            goTo('jobs');
+            return;
+          }
+        }
+        document.getElementById('codeErr').textContent = 'Incorrect PIN code.';
+      }
+
+      function logout() {
+        session = { user: '', role: '', name: '' };
+        clearInterval(shiftTickTimer);
+        goTo('login');
+      }
+
+      // ===== SHIFT CLOCK IN / OUT =====
+      function toggleShift() {
+        var now = Date.now();
+        if (!store.activeShift) {
+          store.activeShift = {
+            id: uid('sh'),
+            by: session.name || session.role,
+            date: new Date().toLocaleDateString(),
+            startMs: now,
+            startTime: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          };
+          saveStore();
+          renderShiftBanner();
+          toast('Shift clocked in');
+        } else {
+          var s = store.activeShift;
+          s.endMs = now;
+          s.endTime = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          s.durationMs = now - s.startMs;
+          store.shifts.unshift(s);
+          store.activeShift = null;
+          saveStore();
+          renderShiftBanner();
+          toast('Shift clocked out');
+        }
+      }
+
+      function renderShiftBanner() {
+        var banner = document.getElementById('shiftBanner');
+        var status = document.getElementById('shiftStatusText');
+        var sub = document.getElementById('shiftSubText');
+        var btn = document.getElementById('shiftBtn');
+        clearInterval(shiftTickTimer);
+        if (store.activeShift) {
+          banner.classList.add('active');
+          btn.textContent = 'Clock Out';
+          btn.className = 'btn red inline';
+          sub.textContent = 'Started at ' + store.activeShift.startTime;
+          var tick = function () {
+            if (!store.activeShift) return;
+            status.textContent = fmtDuration(Date.now() - store.activeShift.startMs);
+          };
+          tick();
+          shiftTickTimer = setInterval(tick, 1000);
+        } else {
+          banner.classList.remove('active');
+          btn.textContent = 'Clock In';
+          btn.className = 'btn green inline';
+          status.textContent = 'Not Clocked In';
+          sub.textContent = 'Tap to start your shift timestamp';
+        }
+        var cutoff = Date.now() - (14 * 86400000);
+        var recent = (store.shifts || []).filter(function (sh) { return (sh.startMs || 0) >= cutoff; });
+        var hrs = recent.reduce(function (sum, sh) { return sum + ((sh.durationMs || 0) / 3600000); }, 0);
+        document.getElementById('shiftPeriodHrs').textContent = hrs.toFixed(1);
+        var body = document.getElementById('shiftHistoryBody');
+        if (!recent.length) {
+          body.innerHTML = '<p class="meta">No shifts recorded in the last 14 days.</p>';
+        } else {
+          body.innerHTML = recent.map(function (sh) {
+            return '<div class="item-row">'
+              + '<div><div style="font-size:0.84rem; font-weight:700;">' + esc(sh.date) + ' · ' + esc(sh.by) + '</div>'
+              + '<div class="meta">' + esc(sh.startTime) + ' → ' + esc(sh.endTime || 'Active') + '</div></div>'
+              + '<span class="badge done">' + fmtDuration(sh.durationMs) + '</span></div>';
+          }).join('');
+        }
+      }
+
+      // ===== JOBS LIST =====
+      function renderJobs() {
+        document.getElementById('jobsDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+        document.getElementById('roleBadge').textContent = session.role === 'owner' ? 'Owner' : (session.name || 'Crew');
+        renderShiftBanner();
+
+        var todo = store.jobs.filter(function (j) { return j.status === 'Scheduled'; });
+        var active = store.jobs.filter(function (j) { return j.status === 'In Progress'; });
+        document.getElementById('countTodo').textContent = todo.length;
+        document.getElementById('countActive').textContent = active.length;
+
+        var renderRow = function (j) {
+          var dotCls = j.status === 'In Progress' ? 'active' : (isOverdue(j) ? 'overdue' : 'todo');
+          return '<div class="job-row" onclick="openJob(\'' + j.id + '\')">'
+            + '<div><div class="job-name"><span class="dot ' + dotCls + '"></span>' + esc(j.title) + '</div>'
+            + '<div class="meta">' + esc(j.date) + (j.location ? ' · ' + esc(j.location) : '') + '</div></div>'
+            + '<span class="badge ' + (j.status === 'In Progress' ? 'prog' : (isOverdue(j) ? 'overdue' : 'todo')) + '">' + (j.status === 'In Progress' ? 'Active' : (isOverdue(j) ? 'Overdue' : 'To Do')) + '</span></div>';
+        };
+        document.getElementById('jobsListTodo').innerHTML = todo.length ? todo.map(renderRow).join('') : '<p class="meta">No scheduled jobs.</p>';
+        document.getElementById('jobsListActive').innerHTML = active.length ? active.map(renderRow).join('') : '<p class="meta">No active jobs right now.</p>';
+      }
+
+      // ===== TRUCK & EQUIPMENT INSPECTION (BOD / EOD) =====
+      var truckMode = 'BOD';
+
+      function setTruckMode(mode) {
+        truckMode = mode === 'EOD' ? 'EOD' : 'BOD';
+        var isBod = truckMode === 'BOD';
+
+        document.getElementById('trMode-bod').classList.toggle('active', isBod);
+        document.getElementById('trMode-eod').classList.toggle('active', !isBod);
+        document.getElementById('trFormTitle').textContent = isBod ? 'BOD · Pre-Trip Truck & Mileage' : 'EOD · Post-Trip Truck & Gas';
+        document.getElementById('trCheckTitle').textContent = isBod ? 'BOD Pre-Trip Inspection Checklist' : 'EOD Post-Trip & End-of-Day Checklist';
+        document.getElementById('trSaveBtn').textContent = isBod ? 'Save BOD Report' : 'Save EOD Report';
+
+        var badge = document.getElementById('trModeBadge');
+        badge.textContent = truckMode;
+        badge.className = 'badge ' + (isBod ? 'prog' : 'todo');
+
+        document.getElementById('trBodFields').style.display = isBod ? 'block' : 'none';
+        document.getElementById('trEodFields').style.display = isBod ? 'none' : 'block';
+        document.getElementById('trBodChecks').style.display = isBod ? 'grid' : 'none';
+        document.getElementById('trEodChecks').style.display = isBod ? 'none' : 'grid';
+
+        if (!isBod) {
+          var latestBod = (store.truckLogs || []).find(function (l) { return l.type === 'BOD'; });
+          if (latestBod) {
+            if (!document.getElementById('trUnit').value) document.getElementById('trUnit').value = latestBod.unit || '';
+            if (!document.getElementById('trEodStartMi').value && latestBod.startMi) {
+              document.getElementById('trEodStartMi').value = latestBod.startMi;
+            }
+          }
+          calcTruckMiles();
+        }
+      }
+
+      function calcTruckMiles() {
+        var s = parseFloat((truckMode === 'EOD' ? document.getElementById('trEodStartMi') : document.getElementById('trStartMi')).value) || 0;
+        var e = parseFloat(document.getElementById('trEndMi').value) || 0;
+        var diff = (e >= s && e > 0) ? (e - s) : 0;
+        var out = document.getElementById('trTotalMi');
+        if (out) out.textContent = diff.toFixed(1) + ' mi';
+      }
+
+      function saveTruckLog() {
+        var isBod = truckMode === 'BOD';
+        var unit = (document.getElementById('trUnit').value || '').trim() || 'Truck';
+        var startMi = isBod
+          ? (parseFloat(document.getElementById('trStartMi').value) || 0)
+          : (parseFloat(document.getElementById('trEodStartMi').value) || 0);
+        var endMi = isBod ? 0 : (parseFloat(document.getElementById('trEndMi').value) || 0);
+        var tripMi = (!isBod && endMi >= startMi && endMi > 0) ? (endMi - startMi) : 0;
+        var gasCost = isBod ? 0 : (parseFloat(document.getElementById('trGasCost').value) || 0);
+        var gasGal = isBod ? 0 : (parseFloat(document.getElementById('trGasGal').value) || 0);
+        var notes = (document.getElementById('trNotes').value || '').trim();
+
+        var selector = isBod ? '.tr-bod-chk' : '.tr-eod-chk';
+        var checks = Array.prototype.slice.call(document.querySelectorAll(selector));
+        var unchecked = checks.filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-label'); });
+        var passed = checks.length - unchecked.length;
+        var hasIssue = unchecked.length > 0 || notes.length > 0;
+
+        if (!store.truckLogs) store.truckLogs = [];
+        store.truckLogs.unshift({
+          id: uid('tr'),
+          type: truckMode,
+          date: new Date().toLocaleDateString(),
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          driver: session.name || session.role,
+          unit: unit,
+          startMi: startMi,
+          endMi: endMi,
+          tripMi: tripMi,
+          gasCost: gasCost,
+          gasGal: gasGal,
+          passed: passed,
+          totalChecks: checks.length,
+          unchecked: unchecked,
+          hasIssue: hasIssue,
+          notes: notes
+        });
+
+        if (!isBod && gasCost > 0) {
+          store.expenses.unshift({
+            id: uid('exp'),
+            job_id: '',
+            amount: gasCost,
+            category: 'Fuel',
+            note: unit + ' EOD' + (tripMi > 0 ? (' (' + tripMi.toFixed(1) + ' mi)') : ''),
+            date: new Date().toLocaleDateString(),
+            by: session.name || session.role
+          });
+        }
+
+        var reportCard = document.getElementById('trIssueReport');
+        var reportBody = document.getElementById('trIssueReportBody');
+        if (!isBod && hasIssue) {
+          var rHtml = '<div><b>' + esc(unit) + '</b> · ' + esc(session.name || session.role) + ' · ' + new Date().toLocaleDateString() + '</div>';
+          if (unchecked.length) {
+            rHtml += '<div style="margin-top:6px;"><b>Unchecked / Not Passed (' + unchecked.length + '):</b><br/>• '
+              + unchecked.map(esc).join('<br/>• ') + '</div>';
+          }
+          if (notes) {
+            rHtml += '<div style="margin-top:6px;"><b>Broken / Issue Notes:</b> ' + esc(notes) + '</div>';
+          }
+          reportBody.innerHTML = rHtml;
+          reportCard.style.display = 'block';
+        } else if (!isBod) {
+          reportCard.style.display = 'none';
+        }
+
+        saveStore();
+        ['trStartMi','trEodStartMi','trEndMi','trGasCost','trGasGal','trNotes'].forEach(function (id) {
+          var el = document.getElementById(id); if (el) el.value = '';
+        });
+        checks.forEach(function (c) { c.checked = false; });
+        calcTruckMiles();
+        renderTruckLogs();
+        toast(truckMode + ' report saved' + ((!isBod && hasIssue) ? ' — Issue report generated' : ''));
+      }
+
+      function renderTruckLogs() {
+        var el = document.getElementById('trLogList');
+        var list = store.truckLogs || [];
+        if (!list.length) {
+          el.innerHTML = '<p class="meta">No truck reports saved yet.</p>';
+          return;
+        }
+        el.innerHTML = list.slice(0, 12).map(function (l) {
+          var typeLabel = l.type || 'LOG';
+          var badgeCls = l.hasIssue ? 'overdue' : 'done';
+          var badgeTxt = l.hasIssue ? (typeLabel + ' · ISSUE') : (typeLabel + ' · OK');
+          var miText = typeLabel === 'BOD'
+            ? ('Start: ' + l.startMi + ' mi')
+            : (l.tripMi.toFixed(1) + ' mi (' + l.startMi + ' → ' + l.endMi + ')' + (l.gasCost > 0 ? (' · Gas: ' + money(l.gasCost)) : ''));
+          return '<div class="item-row">'
+            + '<div>'
+            + '<div style="font-size:0.86rem; font-weight:700;">' + esc(l.unit) + ' · ' + esc(l.date) + (l.time ? (' ' + esc(l.time)) : '') + '</div>'
+            + '<div class="meta">' + esc(l.driver) + ' · ' + miText + ' · ' + l.passed + '/' + l.totalChecks + ' checked</div>'
+            + (l.unchecked && l.unchecked.length ? '<div class="meta" style="color:var(--red);">Missing: ' + esc(l.unchecked.join(', ')) + '</div>' : '')
+            + (l.notes ? '<div class="meta" style="color:var(--accent);">Note: ' + esc(l.notes) + '</div>' : '')
+            + '</div>'
+            + '<span class="badge ' + badgeCls + '">' + badgeTxt + '</span>'
+            + '</div>';
+        }).join('');
+      }
+
+      function openJob(id) {
+        activeJobId = id;
+        goTo('job-detail');
+      }
+
+      // ===== RECEIPTS (JOBS SCREEN) =====
+      function renderReceipts() {
+        var sel = document.getElementById('recJob');
+        sel.innerHTML = '<option value="">General / No specific job</option>'
+          + store.jobs.map(function (j) { return '<option value="' + j.id + '">' + esc(j.title) + '</option>'; }).join('');
+
+        var el = document.getElementById('recList');
+        if (!store.expenses.length) {
+          el.innerHTML = '<p class="meta">No receipts logged yet.</p>';
+          return;
+        }
+        el.innerHTML = store.expenses.slice(0, 12).map(function (ex) {
+          return '<div class="item-row">'
+            + '<div><div style="font-size:0.86rem; font-weight:700;">' + esc(ex.category) + ' — ' + esc(ex.note || 'Receipt') + '</div>'
+            + '<div class="meta">' + esc(ex.date) + ' · ' + esc(ex.by || '') + '</div></div>'
+            + '<span class="red-t" style="font-weight:800;">' + money(ex.amount) + '</span>'
+            + '</div>';
+        }).join('');
+      }
+
+      function saveQuickReceipt() {
+        var amt = parseFloat(document.getElementById('recAmt').value);
+        if (isNaN(amt) || amt <= 0) { toast('Enter a valid amount'); return; }
+        var ex = {
+          id: uid('exp'),
+          job_id: document.getElementById('recJob').value || '',
+          amount: amt,
+          category: document.getElementById('recCat').value,
+          note: (document.getElementById('recNote').value || '').trim(),
+          date: new Date().toLocaleDateString(),
+          by: session.name || session.role
+        };
+        store.expenses.unshift(ex);
+        saveStore();
+        document.getElementById('recAmt').value = '';
+        document.getElementById('recNote').value = '';
+        document.getElementById('recPhoto').value = '';
+        renderReceipts();
+        toast('Receipt saved');
+      }
+
+      // ===== CREW FIELD CALCULATOR =====
+      function calcCrewField() {
+        var miles = parseFloat(document.getElementById('fcMiles').value) || 0;
+        var mpg = parseFloat(document.getElementById('fcMpg').value) || 0;
+        var gp = parseFloat(document.getElementById('fcGasPrice').value) || 0;
+        var gal = mpg > 0 ? miles / mpg : 0;
+        document.getElementById('fcGalOut').textContent = gal.toFixed(1) + ' gal';
+        document.getElementById('fcFuelCostOut').textContent = money(gal * gp);
+
+        var area = parseFloat(document.getElementById('fcArea').value) || 0;
+        var cov = parseFloat(document.getElementById('fcCov').value) || 0;
+        var uc = parseFloat(document.getElementById('fcUnitCost').value) || 0;
+        var units = cov > 0 ? Math.ceil(area / cov) : 0;
+        document.getElementById('fcUnitsOut').textContent = units + ' units';
+        document.getElementById('fcMatCostOut').textContent = money(units * uc);
+      }
+
+      function addCrewSupply() {
+        var name = (document.getElementById('fcSupName').value || '').trim();
+        var qty = (document.getElementById('fcSupQty').value || '').trim() || '1';
+        if (!name) return;
+        store.crewSupplies.push({ id: uid('sup'), name: name, qty: qty });
+        saveStore();
+        document.getElementById('fcSupName').value = '';
+        document.getElementById('fcSupQty').value = '';
+        renderCrewSupplies();
+      }
+
+      function removeCrewSupply(id) {
+        store.crewSupplies = store.crewSupplies.filter(function (s) { return s.id !== id; });
+        saveStore();
+        renderCrewSupplies();
+      }
+
+      function renderCrewSupplies() {
+        var el = document.getElementById('fcSupList');
+        if (!store.crewSupplies.length) {
+          el.innerHTML = '<p class="meta">No supplies listed yet.</p>';
+          return;
+        }
+        el.innerHTML = store.crewSupplies.map(function (s) {
+          return '<div class="item-row">'
+            + '<span style="font-size:0.86rem;"><b>' + esc(s.name) + '</b> — ' + esc(s.qty) + '</span>'
+            + '<button type="button" class="btn ghost inline" onclick="removeCrewSupply(\'' + s.id + '\')">Remove</button>'
+            + '</div>';
+        }).join('');
+      }
+
+      // ===== JOB DETAIL & TIMERS =====
+      function renderJobDetail() {
+        var job = getJob(activeJobId);
+        if (!job) return;
+        var setText = function (id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+        var setVal = function (id, val) { var el = document.getElementById(id); if (el) el.value = val; };
+        setText('dTitle', job.title);
+        setText('dLoc', (job.location || 'No location') + ' · ' + (job.date || ''));
+        setText('dClientNote', job.client_note || '');
+        setText('dStarted', job.time_started || '—');
+        setText('dFinished', job.time_finished || '—');
+        var dur = (job.time_started_ms && job.time_finished_ms) ? fmtDuration(job.time_finished_ms - job.time_started_ms)
+          : (job.time_started_ms ? fmtDuration(Date.now() - job.time_started_ms) : '—');
+        setText('dDuration', dur);
+        setVal('dPeople', job.people_count || 1);
+        setVal('dMileage', job.mileage || '');
+        setVal('dNotes', job.notes || '');
+        var badge = document.getElementById('dBadge');
+        if (badge) {
+          badge.textContent = job.status === 'In Progress' ? 'Active' : job.status;
+          badge.className = 'badge ' + (job.status === 'Completed' ? 'done' : (job.status === 'In Progress' ? 'prog' : 'todo'));
+        }
+        var btn = document.getElementById('dActionBtn');
+        if (btn) {
+          if (job.status === 'Scheduled') { btn.textContent = 'Clock In / Start Job'; btn.className = 'btn green'; btn.style.display = 'inline-flex'; }
+          else if (job.status === 'In Progress') { btn.textContent = 'Clock Out / Finish Job'; btn.className = 'btn red'; btn.style.display = 'inline-flex'; }
+          else { btn.style.display = 'none'; }
+        }
+        var ownerDrawer = document.getElementById('dOwnerDrawer');
+        if (ownerDrawer) ownerDrawer.style.display = session.role === 'owner' ? 'block' : 'none';
+      }
+
+      function handleJobTimer() {
+        var job = getJob(activeJobId);
+        if (!job) return;
+        var now = new Date();
+        var ts = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (job.status === 'Scheduled') {
+          job.status = 'In Progress';
+          job.time_started = ts;
+          job.time_started_ms = now.getTime();
+          job.worked_by = session.name || session.role;
+          saveStore();
+          renderJobDetail();
+          renderJobs();
+          toast('Clocked in at ' + ts);
+        } else if (job.status === 'In Progress') {
+          job.status = 'Completed';
+          job.time_finished = ts;
+          job.time_finished_ms = now.getTime();
+          saveStore();
+          renderJobDetail();
+          renderJobs();
+          toast('Job completed at ' + ts);
+          if (session.role === 'owner') openInvoice();
+        }
+      }
+
+      function saveJobDetails() {
+        var job = getJob(activeJobId);
+        if (!job) return;
+        var p = document.getElementById('dPeople');
+        var m = document.getElementById('dMileage');
+        var n = document.getElementById('dNotes');
+        if (p) job.people_count = parseInt(p.value, 10) || 1;
+        if (m) job.mileage = m.value;
+        if (n) job.notes = n.value;
+        saveStore();
+        toast('Notes saved');
+      }
+
+      function saveJobPhoto() {
+        var job = getJob(activeJobId);
+        var input = document.getElementById('dPhotoInput');
+        if (!job || !input || !input.files || !input.files[0]) { toast('Select a photo first'); return; }
+        var file = input.files[0];
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          store.photos.unshift({
+            id: uid('ph'),
+            job_id: job.id,
+            type: (document.getElementById('dPhotoType') || {}).value || 'Before',
+            note: (document.getElementById('dPhotoNote') || {}).value || '',
+            data: ev.target.result,
+            date: new Date().toLocaleDateString()
+          });
+          saveStore();
+          input.value = '';
+          renderJobDetail();
+          toast('Photo added');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function saveJobExpense() {
+        var amtEl = document.getElementById('dExpAmt');
+        var amt = parseFloat(amtEl && amtEl.value);
+        if (isNaN(amt) || amt <= 0) { toast('Enter a valid amount'); return; }
+        store.expenses.unshift({
+          id: uid('exp'),
+          job_id: activeJobId || '',
+          amount: amt,
+          category: (document.getElementById('dExpCat') || {}).value || 'Other',
+          note: ((document.getElementById('dExpNote') || {}).value || '').trim(),
+          date: new Date().toLocaleDateString(),
+          by: session.name || session.role
+        });
+        saveStore();
+        if (amtEl) amtEl.value = '';
+        toast('Expense saved');
+      }
+
+      function saveOwnerJobEdits() {
+        var job = getJob(activeJobId);
+        if (!job) return;
+        var g = function (id) { return document.getElementById(id); };
+        if (g('eTitle')) job.title = g('eTitle').value.trim() || job.title;
+        if (g('eLoc')) job.location = g('eLoc').value.trim();
+        if (g('eDate')) job.date = g('eDate').value.trim();
+        if (g('ePrice')) job.price = parseFloat(g('ePrice').value) || 0;
+        if (g('ePaid')) job.paid_status = g('ePaid').value;
+        if (g('eNote')) job.client_note = g('eNote').value.trim();
+        saveStore();
+        renderJobDetail();
+        toast('Job updated');
+      }
+
+      function deleteJob(id) {
+        store.jobs = store.jobs.filter(function (j) { return j.id !== id; });
+        saveStore();
+        goTo('jobs');
+        toast('Job deleted');
+      }
+
+      function toggleJobPaid(id) {
+        var job = getJob(id || activeJobId);
+        if (!job) return;
+        job.paid_status = job.paid_status === 'Paid' ? 'Unpaid' : 'Paid';
+        saveStore();
+        renderJobDetail();
+        renderOwner();
+        toast('Marked ' + job.paid_status);
+      }
+
+      // ===== CONFIDENTIAL INVOICE MODAL =====
+      function openInvoice() {
+        var job = getJob(activeJobId);
+        if (!job) return;
+        var cli = getClient(job.client_id);
+        var body = document.getElementById('invoiceBody');
+        if (body) {
+          body.innerHTML = '<div><b>Job:</b> ' + esc(job.title) + '</div>'
+            + '<div><b>Date:</b> ' + esc(job.date) + '</div>'
+            + '<div><b>Client:</b> ' + esc(cli ? cli.name : 'Customer') + '</div>'
+            + (cli && cli.email ? '<div><b>Email:</b> ' + esc(cli.email) + '</div>' : '')
+            + '<div><b>Status:</b> ' + esc(job.paid_status || 'Unpaid') + '</div>'
+            + '<div style="margin-top:8px; font-size:1.1rem; font-weight:800; color:var(--green);">Total: ' + money(job.price) + '</div>';
+        }
+        var modal = document.getElementById('invoiceModal');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeInvoice() {
+        var modal = document.getElementById('invoiceModal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      function getInvoiceText(job, cli) {
+        return 'CONFIDENTIAL — FOR CLIENT ONLY\n'
+          + 'Field OS Invoice / Receipt\n'
+          + 'Job: ' + job.title + '\n'
+          + 'Date: ' + job.date + '\n'
+          + 'Client: ' + (cli ? cli.name : 'Customer') + '\n'
+          + 'Status: ' + (job.paid_status || 'Unpaid') + '\n'
+          + 'Total: ' + money(job.price);
+      }
+
+      function emailCustomerInvoice() {
+        var job = getJob(activeJobId);
+        if (!job) return;
+        var cli = getClient(job.client_id);
+        var to = (cli && cli.email) ? cli.email : '';
+        var subject = encodeURIComponent('CONFIDENTIAL Receipt: ' + job.title);
+        var body = encodeURIComponent(getInvoiceText(job, cli));
+        window.location.href = 'mailto:' + to + '?subject=' + subject + '&body=' + body;
+      }
+
+      function copyCustomerInvoice() {
+        var job = getJob(activeJobId);
+        if (!job) return;
+        var cli = getClient(job.client_id);
+        var ta = document.createElement('textarea');
+        ta.value = getInvoiceText(job, cli);
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); toast('Receipt copied'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // ===== OWNER DASHBOARD HELPERS =====
+      function renderOwner() {
+        calcOwnerJob();
+      }
+
+      function setMoneyFilter(f) {
+        moneyFilter = f || 'all';
+        renderOwner();
+      }
+
+      function addQuickMoneyExpense() {
+        var amtEl = document.getElementById('qmAmt');
+        var amt = parseFloat(amtEl && amtEl.value);
+        if (isNaN(amt) || amt <= 0) { toast('Enter a valid amount'); return; }
+        store.expenses.unshift({
+          id: uid('exp'),
+          job_id: '',
+          amount: amt,
+          category: (document.getElementById('qmCat') || {}).value || 'Other',
+          note: ((document.getElementById('qmNote') || {}).value || '').trim(),
+          date: new Date().toLocaleDateString(),
+          by: session.name || 'Owner'
+        });
+        saveStore();
+        if (amtEl) amtEl.value = '';
+        renderOwner();
+        toast('Expense added');
+      }
+
+      function applyClient() {
+        var sel = document.getElementById('njClient');
+        var cli = sel ? getClient(sel.value) : null;
+        if (!cli) return;
+        var g = function (id) { return document.getElementById(id); };
+        if (g('njTitle')) g('njTitle').value = cli.name;
+        if (g('njLoc')) g('njLoc').value = cli.location || '';
+        if (g('njPrice')) g('njPrice').value = cli.default_price || '';
+        if (g('njNote')) g('njNote').value = cli.note || '';
+      }
+
+      function addJob() {
+        var g = function (id) { return document.getElementById(id); };
+        var title = (g('njTitle') && g('njTitle').value || '').trim();
+        if (!title) { toast('Enter a job title'); return; }
+        store.jobs.unshift({
+          id: uid('job'),
+          client_id: (g('njClient') && g('njClient').value) || '',
+          title: title,
+          location: (g('njLoc') && g('njLoc').value || '').trim(),
+          client_note: (g('njNote') && g('njNote').value || '').trim(),
+          date: (g('njDate') && g('njDate').value || '').trim() || today,
+          status: 'Scheduled',
+          time_started: null, time_started_ms: null, time_finished: null, time_finished_ms: null,
+          worked_by: '', people_count: parseInt(g('njPeople') && g('njPeople').value, 10) || 1,
+          mileage: '', notes: '', price: parseFloat(g('njPrice') && g('njPrice').value) || 0, paid_status: 'Unpaid'
+        });
+        saveStore();
+        renderJobs();
+        renderOwner();
+        toast('Job created');
+      }
+
+      function addClient() {
+        var g = function (id) { return document.getElementById(id); };
+        var name = (g('cliName') && g('cliName').value || '').trim();
+        if (!name) { toast('Enter a client name'); return; }
+        store.clients.push({
+          id: uid('cli'), name: name,
+          phone: (g('cliPhone') && g('cliPhone').value || '').trim(),
+          email: (g('cliEmail') && g('cliEmail').value || '').trim(),
+          location: (g('cliLoc') && g('cliLoc').value || '').trim(),
+          default_price: parseFloat(g('cliPrice') && g('cliPrice').value) || 0,
+          note: (g('cliNote') && g('cliNote').value || '').trim()
+        });
+        saveStore();
+        renderOwner();
+        toast('Client saved');
+      }
+
+      function removeClient(id) {
+        store.clients = store.clients.filter(function (c) { return c.id !== id; });
+        saveStore();
+        renderOwner();
+        toast('Client removed');
+      }
+
+      function addEmployee() {
+        var g = function (id) { return document.getElementById(id); };
+        var name = (g('empName') && g('empName').value || '').trim();
+        var code = (g('empCode') && g('empCode').value || '').trim();
+        if (!name || !code) { toast('Enter name and PIN code'); return; }
+        store.employees.push({ id: uid('emp'), name: name, code: code });
+        saveStore();
+        renderOwner();
+        toast('Employee added');
+      }
+
+      function removeEmployee(id) {
+        store.employees = store.employees.filter(function (e) { return e.id !== id; });
+        saveStore();
+        renderOwner();
+        toast('Employee removed');
+      }
+
+      function saveOwnerCode() {
+        var el = document.getElementById('setOwnerCode');
+        var code = (el && el.value || '').trim();
+        if (!code) { toast('Enter a valid code'); return; }
+        store.ownerCode = code;
+        saveStore();
+        toast('Owner code updated');
+      }
+
+      function addCalcCustomItem() {
+        var n = document.getElementById('jcCustomName');
+        var a = document.getElementById('jcCustomAmt');
+        var name = (n && n.value || '').trim();
+        var amt = parseFloat(a && a.value) || 0;
+        if (!name || amt <= 0) return;
+        store.calcCustom.push({ id: uid('cc'), name: name, amount: amt });
+        saveStore();
+        if (n) n.value = '';
+        if (a) a.value = '';
+        calcOwnerJob();
+      }
+
+      function removeCalcCustomItem(id) {
+        store.calcCustom = store.calcCustom.filter(function (i) { return i.id !== id; });
+        saveStore();
+        calcOwnerJob();
+      }
+
+      function calcOwnerJob() {
+        var g = function (id) { return document.getElementById(id); };
+        if (!g('jcHours')) return;
+        var hrs = parseFloat(g('jcHours').value) || 0;
+        var rate = parseFloat(g('jcRate') && g('jcRate').value) || 0;
+        var crew = parseFloat(g('jcCrew') && g('jcCrew').value) || 1;
+        var gas = parseFloat(g('jcGas') && g('jcGas').value) || 0;
+        var mat = parseFloat(g('jcMat') && g('jcMat').value) || 0;
+        var eq = parseFloat(g('jcEq') && g('jcEq').value) || 0;
+        var margin = parseFloat(g('jcMargin') && g('jcMargin').value) || 0;
+        var addFee = !!(g('jcCardFee') && g('jcCardFee').checked);
+
+        var customTotal = (store.calcCustom || []).reduce(function (s, i) { return s + (Number(i.amount) || 0); }, 0);
+        var labor = hrs * rate * crew;
+        var totalCost = labor + gas + mat + eq + customTotal;
+        var quote = margin < 100 ? totalCost / (1 - (margin / 100)) : totalCost;
+        if (addFee && quote > 0) quote = (quote + 0.30) / (1 - 0.029);
+        var profit = quote - totalCost;
+
+        if (g('jcOutCost')) g('jcOutCost').textContent = money(totalCost);
+        if (g('jcOutQuote')) g('jcOutQuote').textContent = money(quote);
+        if (g('jcOutProfit')) g('jcOutProfit').textContent = money(profit);
+        if (g('jcCustomList')) {
+          g('jcCustomList').innerHTML = (store.calcCustom || []).map(function (i) {
+            return '<div class="item-row"><span>' + esc(i.name) + ' — ' + money(i.amount) + '</span>'
+              + '<button type="button" class="btn ghost inline" onclick="removeCalcCustomItem(\'' + i.id + '\')">Remove</button></div>';
+          }).join('');
+        }
+      }
+
+      function useQuoteInNewJob() {
+        var qEl = document.getElementById('jcOutQuote');
+        var quote = qEl ? parseFloat(qEl.textContent.replace(/[^0-9.]/g, '')) || 0 : 0;
+        var crew = parseInt((document.getElementById('jcCrew') || {}).value, 10) || 1;
+        openOwnerTab('jobs');
+        if (document.getElementById('njPrice')) document.getElementById('njPrice').value = quote.toFixed(2);
+        if (document.getElementById('njPeople')) document.getElementById('njPeople').value = crew;
+        toast('Quote copied to New Job');
+      }
+
+      function exportBackup() {
+        var blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'field-os-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Backup exported');
+      }
+
+      function importBackup(input) {
+        if (!input || !input.files || !input.files[0]) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            store = Object.assign(JSON.parse(JSON.stringify(defaultStore)), parsed);
+            saveStore();
+            renderJobs();
+            renderOwner();
+            toast('Backup restored');
+          } catch (e) {
+            toast('Invalid backup file');
+          }
+        };
+        reader.readAsText(input.files[0]);
+      }
+
+      // Expose all UI handlers globally for inline onclick/oninput handlers
+      window.goTo = goTo;
+      window.ownerTab = ownerTab;
+      window.openOwnerTab = openOwnerTab;
+      window.setJobsTab = setJobsTab;
+      window.quickLogin = quickLogin;
+      window.doLogin = doLogin;
+      window.submitCode = submitCode;
+      window.logout = logout;
+      window.toggleShift = toggleShift;
+      window.openJob = openJob;
+      window.saveQuickReceipt = saveQuickReceipt;
+      window.calcCrewField = calcCrewField;
+      window.addCrewSupply = addCrewSupply;
+      window.removeCrewSupply = removeCrewSupply;
+      window.calcTruckMiles = calcTruckMiles;
+      window.setTruckMode = setTruckMode;
+      window.saveTruckLog = saveTruckLog;
+      window.handleJobTimer = handleJobTimer;
+      window.saveJobDetails = saveJobDetails;
+      window.saveJobPhoto = saveJobPhoto;
+      window.saveJobExpense = saveJobExpense;
+      window.saveOwnerJobEdits = saveOwnerJobEdits;
+      window.deleteJob = deleteJob;
+      window.toggleJobPaid = toggleJobPaid;
+      window.openInvoice = openInvoice;
+      window.closeInvoice = closeInvoice;
+      window.emailCustomerInvoice = emailCustomerInvoice;
+      window.copyCustomerInvoice = copyCustomerInvoice;
+      window.setMoneyFilter = setMoneyFilter;
+      window.addQuickMoneyExpense = addQuickMoneyExpense;
+      window.applyClient = applyClient;
+      window.addJob = addJob;
+      window.addClient = addClient;
+      window.removeClient = removeClient;
+      window.addEmployee = addEmployee;
+      window.removeEmployee = removeEmployee;
+      window.saveOwnerCode = saveOwnerCode;
+      window.addCalcCustomItem = addCalcCustomItem;
+      window.removeCalcCustomItem = removeCalcCustomItem;
+      window.calcOwnerJob = calcOwnerJob;
+      window.useQuoteInNewJob = useQuoteInNewJob;
+      window.exportBackup = exportBackup;
+      window.importBackup = importBackup;
+    })();
+  </script>
+</body>
+</html>
