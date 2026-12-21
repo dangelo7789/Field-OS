@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Field OS</title>
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0b1220;
@@ -151,7 +153,6 @@
     }
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
 
-    /* Shift Banner */
     .shift-banner {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -241,7 +242,6 @@
       gap: 4px;
       margin-bottom: 14px;
     }
-    .tabs.four { grid-template-columns: repeat(4, 1fr); }
     .tab-btn {
       background: none;
       border: none;
@@ -263,7 +263,6 @@
 
     .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .item-row:last-child { border-bottom: none; }
-    .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .photo-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
@@ -273,37 +272,6 @@
     .legend { display: flex; gap: 14px; font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; padding-left: 2px; }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
 
-    /* Progress & Breakdown Bars */
-    .prog-track { width: 100%; height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 8px 0; display: flex; }
-    .prog-fill { height: 100%; transition: width 0.25s ease; }
-    .cat-row { margin-bottom: 10px; }
-    .cat-hdr { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; }
-    .filter-pill {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .filter-pill.active { border-color: var(--accent); color: var(--accent); background: rgba(245, 158, 11, 0.1); }
-
-    /* Profile Cards */
-    .profile-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .profile-hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .profile-name { font-size: 0.94rem; font-weight: 800; }
-    .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-top: 8px; font-size: 0.74rem; color: var(--muted); }
-    .profile-grid b { color: var(--text); font-weight: 600; }
-
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -355,6 +323,7 @@
   <header id="appHeader" style="display:none;">
     <h1 onclick="goTo('jobs')">FIELD OS</h1>
     <div class="hdr-right">
+      <span id="cloudBadge" class="chip green" title="Supabase Connection">Cloud: Ready</span>
       <button type="button" class="chip" onclick="goTo('jobs')">Main Menu</button>
       <button type="button" id="hdrMetricsBtn" class="chip accent" style="display:none;" onclick="openOwnerTab('overview')">Metrics</button>
       <button type="button" id="hdrAssignBtn" class="chip accent" style="display:none;" onclick="openOwnerTab('jobs')">Manage Jobs</button>
@@ -411,7 +380,6 @@
         <span id="roleBadge" class="badge">Crew</span>
       </div>
 
-      <!-- One-Button Shift Clock In / Out Banner -->
       <div id="shiftBanner" class="shift-banner">
         <div>
           <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">Daily Shift</div>
@@ -421,13 +389,11 @@
         <button type="button" id="shiftBtn" class="btn green inline" style="min-height:40px; padding:0 16px;" onclick="toggleShift()">Clock In</button>
       </div>
 
-      <!-- Collapsible Recent Shifts + 2-Week Pay Period -->
       <details id="shiftHistoryDrawer" style="margin-bottom:14px;">
         <summary>Recent Shifts &amp; 2-Week Pay Period (<span id="shiftPeriodHrs">0.0</span> hrs)</summary>
         <div class="drawer-body" id="shiftHistoryBody"></div>
       </details>
 
-      <!-- Jobs Screen Tabs -->
       <div class="tabs">
         <button type="button" id="jtabBtn-todo" class="tab-btn active" onclick="setJobsTab('todo')">
           To Do (<span id="countTodo">0</span>)
@@ -492,61 +458,30 @@
         </div>
       </div>
 
-      <!-- Crew-Safe Field Calculator (Gas, Materials, Supply Check) -->
       <div id="jpanel-fcalc" class="jpanel">
         <div class="card">
           <div class="card-title">Gas / Fuel Estimator</div>
           <div class="grid3">
-            <div>
-              <label>Round-Trip Miles</label>
-              <input id="fcMiles" type="number" step="1" value="40" oninput="calcCrewField()" />
-            </div>
-            <div>
-              <label>Truck MPG</label>
-              <input id="fcMpg" type="number" step="0.5" value="15" oninput="calcCrewField()" />
-            </div>
-            <div>
-              <label>Gas $/Gal</label>
-              <input id="fcGasPrice" type="number" step="0.01" value="3.45" oninput="calcCrewField()" />
-            </div>
+            <div><label>Round-Trip Miles</label><input id="fcMiles" type="number" step="1" value="40" oninput="calcCrewField()" /></div>
+            <div><label>Truck MPG</label><input id="fcMpg" type="number" step="0.5" value="15" oninput="calcCrewField()" /></div>
+            <div><label>Gas $/Gal</label><input id="fcGasPrice" type="number" step="0.01" value="3.45" oninput="calcCrewField()" /></div>
           </div>
           <div class="grid2" style="margin-top:12px;">
-            <div class="stat">
-              <div id="fcGalOut" class="stat-val blue-t">0.0 gal</div>
-              <div class="stat-lbl">Fuel Needed</div>
-            </div>
-            <div class="stat">
-              <div id="fcFuelCostOut" class="stat-val accent-t">$0.00</div>
-              <div class="stat-lbl">Est. Fuel Cost</div>
-            </div>
+            <div class="stat"><div id="fcGalOut" class="stat-val blue-t">0.0 gal</div><div class="stat-lbl">Fuel Needed</div></div>
+            <div class="stat"><div id="fcFuelCostOut" class="stat-val accent-t">$0.00</div><div class="stat-lbl">Est. Fuel Cost</div></div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-title">Material / Coverage Calculator</div>
           <div class="grid3">
-            <div>
-              <label>Area (sq ft)</label>
-              <input id="fcArea" type="number" step="1" value="1000" oninput="calcCrewField()" />
-            </div>
-            <div>
-              <label>Sq Ft per Unit</label>
-              <input id="fcCov" type="number" step="1" value="250" oninput="calcCrewField()" />
-            </div>
-            <div>
-              <label>Cost / Unit ($)</label>
-              <input id="fcUnitCost" type="number" step="0.01" value="18.00" oninput="calcCrewField()" />
-            </div>
+            <div><label>Area (sq ft)</label><input id="fcArea" type="number" step="1" value="1000" oninput="calcCrewField()" /></div>
+            <div><label>Sq Ft per Unit</label><input id="fcCov" type="number" step="1" value="250" oninput="calcCrewField()" /></div>
+            <div><label>Cost / Unit ($)</label><input id="fcUnitCost" type="number" step="0.01" value="18.00" oninput="calcCrewField()" /></div>
           </div>
           <div class="grid2" style="margin-top:12px;">
-            <div class="stat">
-              <div id="fcUnitsOut" class="stat-val green-t">0 units</div>
-              <div class="stat-lbl">Bags / Gallons Needed</div>
-            </div>
-            <div class="stat">
-              <div id="fcMatCostOut" class="stat-val accent-t">$0.00</div>
-              <div class="stat-lbl">Est. Material Cost</div>
-            </div>
+            <div class="stat"><div id="fcUnitsOut" class="stat-val green-t">0 units</div><div class="stat-lbl">Bags / Gallons Needed</div></div>
+            <div class="stat"><div id="fcMatCostOut" class="stat-val accent-t">$0.00</div><div class="stat-lbl">Est. Material Cost</div></div>
           </div>
         </div>
 
@@ -561,7 +496,6 @@
         </div>
       </div>
 
-      <!-- Truck & Equipment Inspection Tab -->
       <div id="jpanel-truck" class="jpanel">
         <div class="tabs" style="grid-template-columns:1fr 1fr; margin-bottom:12px;">
           <button type="button" id="trMode-bod" class="tab-btn active" onclick="setTruckMode('BOD')">BOD · Start of Day</button>
@@ -583,28 +517,13 @@
 
           <div id="trEodFields" style="display:none;">
             <div class="grid3">
-              <div>
-                <label>Start Mi (BOD)</label>
-                <input id="trEodStartMi" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="calcTruckMiles()" />
-              </div>
-              <div>
-                <label>End Mileage</label>
-                <input id="trEndMi" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="calcTruckMiles()" />
-              </div>
-              <div>
-                <label>Trip Miles</label>
-                <div id="trTotalMi" class="stat" style="padding:9px 6px; font-weight:800; color:#93c5fd;">0.0 mi</div>
-              </div>
+              <div><label>Start Mi (BOD)</label><input id="trEodStartMi" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="calcTruckMiles()" /></div>
+              <div><label>End Mileage</label><input id="trEndMi" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="calcTruckMiles()" /></div>
+              <div><label>Trip Miles</label><div id="trTotalMi" class="stat" style="padding:9px 6px; font-weight:800; color:#93c5fd;">0.0 mi</div></div>
             </div>
             <div class="grid2">
-              <div>
-                <label>Gas Cost ($)</label>
-                <input id="trGasCost" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-              </div>
-              <div>
-                <label>Gallons (Optional)</label>
-                <input id="trGasGal" type="number" step="0.01" inputmode="decimal" placeholder="0.0" />
-              </div>
+              <div><label>Gas Cost ($)</label><input id="trGasCost" type="number" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+              <div><label>Gallons (Optional)</label><input id="trGasGal" type="number" step="0.01" inputmode="decimal" placeholder="0.0" /></div>
             </div>
           </div>
         </div>
@@ -612,57 +531,25 @@
         <div class="card">
           <div class="card-title" id="trCheckTitle">BOD Pre-Trip Inspection Checklist</div>
           <div id="trBodChecks" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.84rem;">
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-bod-chk" data-label="Tires & Pressure" style="width:18px; min-height:18px;" /> Tires &amp; Pressure
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-bod-chk" data-label="Lights & Signals" style="width:18px; min-height:18px;" /> Lights &amp; Signals
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-bod-chk" data-label="Brakes & Fluid" style="width:18px; min-height:18px;" /> Brakes &amp; Fluid
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-bod-chk" data-label="Engine Oil & Coolant" style="width:18px; min-height:18px;" /> Engine Oil &amp; Coolant
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-bod-chk" data-label="Mirrors & Wipers" style="width:18px; min-height:18px;" /> Mirrors &amp; Wipers
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-bod-chk" data-label="Hitch / Straps / Load" style="width:18px; min-height:18px;" /> Hitch / Straps / Load
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-bod-chk" data-label="First Aid & Fire Ext." style="width:18px; min-height:18px;" /> First Aid &amp; Fire Ext.
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-bod-chk" data-label="Equipment Loaded" style="width:18px; min-height:18px;" /> Equipment Loaded
-            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-bod-chk" data-label="Tires & Pressure" style="width:18px; min-height:18px;" /> Tires &amp; Pressure</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-bod-chk" data-label="Lights & Signals" style="width:18px; min-height:18px;" /> Lights &amp; Signals</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-bod-chk" data-label="Brakes & Fluid" style="width:18px; min-height:18px;" /> Brakes &amp; Fluid</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-bod-chk" data-label="Engine Oil & Coolant" style="width:18px; min-height:18px;" /> Engine Oil &amp; Coolant</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-bod-chk" data-label="Mirrors & Wipers" style="width:18px; min-height:18px;" /> Mirrors &amp; Wipers</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-bod-chk" data-label="Hitch / Straps / Load" style="width:18px; min-height:18px;" /> Hitch / Straps / Load</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-bod-chk" data-label="First Aid & Fire Ext." style="width:18px; min-height:18px;" /> First Aid &amp; Fire Ext.</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-bod-chk" data-label="Equipment Loaded" style="width:18px; min-height:18px;" /> Equipment Loaded</label>
           </div>
 
           <div id="trEodChecks" style="display:none; grid-template-columns:1fr 1fr; gap:8px; font-size:0.84rem;">
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-eod-chk" data-label="All Tools Returned" style="width:18px; min-height:18px;" /> All Tools Returned
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-eod-chk" data-label="No New Body Damage" style="width:18px; min-height:18px;" /> No New Body Damage
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-eod-chk" data-label="Tires / Wheels OK" style="width:18px; min-height:18px;" /> Tires / Wheels OK
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-eod-chk" data-label="Lights & Signals OK" style="width:18px; min-height:18px;" /> Lights &amp; Signals OK
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-eod-chk" data-label="Truck Bed Cleared / Clean" style="width:18px; min-height:18px;" /> Truck Bed Cleared
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-eod-chk" data-label="No Fluid Leaks / Warning Lights" style="width:18px; min-height:18px;" /> No Leaks / Warn Lights
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-eod-chk" data-label="Fuel Logged / Ready" style="width:18px; min-height:18px;" /> Fuel Logged / Ready
-            </label>
-            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;">
-              <input type="checkbox" class="tr-eod-chk" data-label="Truck Locked & Keys In" style="width:18px; min-height:18px;" /> Truck Locked &amp; Keys In
-            </label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-eod-chk" data-label="All Tools Returned" style="width:18px; min-height:18px;" /> All Tools Returned</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-eod-chk" data-label="No New Body Damage" style="width:18px; min-height:18px;" /> No New Body Damage</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-eod-chk" data-label="Tires / Wheels OK" style="width:18px; min-height:18px;" /> Tires / Wheels OK</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-eod-chk" data-label="Lights & Signals OK" style="width:18px; min-height:18px;" /> Lights &amp; Signals OK</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-eod-chk" data-label="Truck Bed Cleared / Clean" style="width:18px; min-height:18px;" /> Truck Bed Cleared</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-eod-chk" data-label="No Fluid Leaks / Warning Lights" style="width:18px; min-height:18px;" /> No Leaks / Warn Lights</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-eod-chk" data-label="Fuel Logged / Ready" style="width:18px; min-height:18px;" /> Fuel Logged / Ready</label>
+            <label style="display:flex; align-items:center; gap:8px; margin:0; color:var(--text); cursor:pointer;"><input type="checkbox" class="tr-eod-chk" data-label="Truck Locked & Keys In" style="width:18px; min-height:18px;" /> Truck Locked &amp; Keys In</label>
           </div>
 
           <label style="margin-top:12px;">Broken Items / Maintenance / Issue Notes</label>
@@ -670,12 +557,8 @@
           <button type="button" id="trSaveBtn" class="btn green" onclick="saveTruckLog()">Save BOD Report</button>
         </div>
 
-        <!-- Auto-generated EOD Issue Report Card -->
         <div id="trIssueReport" class="card" style="display:none; border-color:var(--red); background:rgba(239,68,68,0.08);">
-          <div class="card-title">
-            <span class="red-t">EOD Issue / Unchecked Report</span>
-            <span class="badge overdue">ACTION NEEDED</span>
-          </div>
+          <div class="card-title"><span class="red-t">EOD Issue / Unchecked Report</span><span class="badge overdue">ACTION NEEDED</span></div>
           <div id="trIssueReportBody" style="font-size:0.84rem; line-height:1.5;"></div>
         </div>
 
@@ -699,18 +582,9 @@
         <p id="dClientNote" class="meta" style="color:var(--text); margin-top:6px;"></p>
 
         <div class="grid3" style="margin-top:14px;">
-          <div class="stat">
-            <div id="dStarted" class="stat-val green-t" style="font-size:0.9rem;">—</div>
-            <div class="stat-lbl">Started</div>
-          </div>
-          <div class="stat">
-            <div id="dFinished" class="stat-val accent-t" style="font-size:0.9rem;">—</div>
-            <div class="stat-lbl">Finished</div>
-          </div>
-          <div class="stat">
-            <div id="dDuration" class="stat-val blue-t" style="font-size:0.9rem;">—</div>
-            <div class="stat-lbl">Duration</div>
-          </div>
+          <div class="stat"><div id="dStarted" class="stat-val green-t" style="font-size:0.9rem;">—</div><div class="stat-lbl">Started</div></div>
+          <div class="stat"><div id="dFinished" class="stat-val accent-t" style="font-size:0.9rem;">—</div><div class="stat-lbl">Finished</div></div>
+          <div class="stat"><div id="dDuration" class="stat-val blue-t" style="font-size:0.9rem;">—</div><div class="stat-lbl">Duration</div></div>
         </div>
 
         <button type="button" id="dActionBtn" class="btn green" onclick="handleJobTimer()">Clock In / Start Job</button>
@@ -724,14 +598,8 @@
         <summary>Notes, Crew &amp; Mileage</summary>
         <div class="drawer-body">
           <div class="grid2">
-            <div>
-              <label>People on Job</label>
-              <input id="dPeople" type="number" min="1" inputmode="numeric" />
-            </div>
-            <div>
-              <label>Mileage / Hours</label>
-              <input id="dMileage" type="number" step="0.1" inputmode="decimal" placeholder="0" />
-            </div>
+            <div><label>People on Job</label><input id="dPeople" type="number" min="1" inputmode="numeric" /></div>
+            <div><label>Mileage / Hours</label><input id="dMileage" type="number" step="0.1" inputmode="decimal" placeholder="0" /></div>
           </div>
           <label>Work Notes</label>
           <textarea id="dNotes" placeholder="What was done, issues, equipment..."></textarea>
@@ -745,17 +613,9 @@
           <div class="grid2">
             <div>
               <label>Type</label>
-              <select id="dPhotoType">
-                <option value="Before">Before</option>
-                <option value="After">After</option>
-                <option value="Reference">Reference</option>
-                <option value="Issue">Issue</option>
-              </select>
+              <select id="dPhotoType"><option value="Before">Before</option><option value="After">After</option><option value="Reference">Reference</option><option value="Issue">Issue</option></select>
             </div>
-            <div>
-              <label>Note</label>
-              <input id="dPhotoNote" type="text" placeholder="Optional" />
-            </div>
+            <div><label>Note</label><input id="dPhotoNote" type="text" placeholder="Optional" /></div>
           </div>
           <label>Camera / Upload</label>
           <input id="dPhotoInput" type="file" accept="image/*" capture="environment" />
@@ -768,18 +628,10 @@
         <summary>Log Expense / Receipt</summary>
         <div class="drawer-body">
           <div class="grid2">
-            <div>
-              <label>Amount ($)</label>
-              <input id="dExpAmt" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-            </div>
+            <div><label>Amount ($)</label><input id="dExpAmt" type="number" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
             <div>
               <label>Category</label>
-              <select id="dExpCat">
-                <option value="Fuel">Fuel</option>
-                <option value="Parts">Parts</option>
-                <option value="Supplies">Supplies</option>
-                <option value="Other">Other</option>
-              </select>
+              <select id="dExpCat"><option value="Fuel">Fuel</option><option value="Parts">Parts</option><option value="Supplies">Supplies</option><option value="Other">Other</option></select>
             </div>
           </div>
           <label>Note</label>
@@ -794,27 +646,12 @@
           <label>Job Title</label>
           <input id="eTitle" type="text" />
           <div class="grid2">
-            <div>
-              <label>Location</label>
-              <input id="eLoc" type="text" />
-            </div>
-            <div>
-              <label>Date</label>
-              <input id="eDate" type="text" />
-            </div>
+            <div><label>Location</label><input id="eLoc" type="text" /></div>
+            <div><label>Date</label><input id="eDate" type="text" /></div>
           </div>
           <div class="grid2">
-            <div>
-              <label>Price ($)</label>
-              <input id="ePrice" type="number" step="0.01" inputmode="decimal" />
-            </div>
-            <div>
-              <label>Payment</label>
-              <select id="ePaid">
-                <option value="Unpaid">Unpaid</option>
-                <option value="Paid">Paid</option>
-              </select>
-            </div>
+            <div><label>Price ($)</label><input id="ePrice" type="number" step="0.01" inputmode="decimal" /></div>
+            <div><label>Payment</label><select id="ePaid"><option value="Unpaid">Unpaid</option><option value="Paid">Paid</option></select></div>
           </div>
           <label>Client / Site Note</label>
           <input id="eNote" type="text" />
@@ -843,7 +680,8 @@
 
       <div id="otab-overview" class="otab active">
         <div class="card">
-          <div class="card-title">Backup &amp; Restore</div>
+          <div class="card-title">Cloud &amp; Backup</div>
+          <p class="meta" style="margin-bottom:10px;">Connected to Supabase: <b>qabzhjspkhfkzhkglqee.supabase.co</b></p>
           <div class="grid2">
             <button type="button" class="btn ghost" style="margin-top:0;" onclick="exportBackup()">Export Backup (.json)</button>
             <label class="btn ghost" style="margin-top:0; cursor:pointer;">
@@ -863,24 +701,12 @@
             <label>Job Title</label>
             <input id="njTitle" type="text" placeholder="e.g., 420 Oak St — Cut" />
             <div class="grid2">
-              <div>
-                <label>Location</label>
-                <input id="njLoc" type="text" placeholder="Optional" />
-              </div>
-              <div>
-                <label>Price ($)</label>
-                <input id="njPrice" type="number" step="0.01" inputmode="decimal" placeholder="0" />
-              </div>
+              <div><label>Location</label><input id="njLoc" type="text" placeholder="Optional" /></div>
+              <div><label>Price ($)</label><input id="njPrice" type="number" step="0.01" inputmode="decimal" placeholder="0" /></div>
             </div>
             <div class="grid2">
-              <div>
-                <label>People</label>
-                <input id="njPeople" type="number" min="1" value="1" />
-              </div>
-              <div>
-                <label>Date</label>
-                <input id="njDate" type="text" />
-              </div>
+              <div><label>People</label><input id="njPeople" type="number" min="1" value="1" /></div>
+              <div><label>Date</label><input id="njDate" type="text" /></div>
             </div>
             <label>Note / Specs</label>
             <input id="njNote" type="text" placeholder="Gate code, specs..." />
@@ -892,8 +718,7 @@
       <div id="otab-people" class="otab">
         <div class="card">
           <div class="card-title">Add Client Profile</div>
-          <label>Name</label>
-          <input id="cliName" type="text" placeholder="Smith Residence" />
+          <label>Name</label><input id="cliName" type="text" placeholder="Smith Residence" />
           <div class="grid2">
             <div><label>Phone</label><input id="cliPhone" type="text" /></div>
             <div><label>Email</label><input id="cliEmail" type="email" /></div>
@@ -902,8 +727,7 @@
             <div><label>Job Site Address</label><input id="cliLoc" type="text" /></div>
             <div><label>Default Price ($)</label><input id="cliPrice" type="number" step="0.01" /></div>
           </div>
-          <label>Permanent Note</label>
-          <input id="cliNote" type="text" />
+          <label>Permanent Note</label><input id="cliNote" type="text" />
           <button type="button" class="btn green" onclick="addClient()">Save Client</button>
         </div>
 
@@ -924,16 +748,10 @@
             <div><label>Amount ($)</label><input id="qmAmt" type="number" step="0.01" placeholder="0.00" /></div>
             <div>
               <label>Category</label>
-              <select id="qmCat">
-                <option value="Fuel">Fuel</option>
-                <option value="Parts">Parts</option>
-                <option value="Supplies">Supplies</option>
-                <option value="Other">Other</option>
-              </select>
+              <select id="qmCat"><option value="Fuel">Fuel</option><option value="Parts">Parts</option><option value="Supplies">Supplies</option><option value="Other">Other</option></select>
             </div>
           </div>
-          <label>Note</label>
-          <input id="qmNote" type="text" placeholder="Vendor or item" />
+          <label>Note</label><input id="qmNote" type="text" placeholder="Vendor or item" />
           <button type="button" class="btn green" onclick="addQuickMoneyExpense()">Add Expense</button>
         </div>
       </div>
@@ -974,7 +792,6 @@
     </section>
   </main>
 
-  <!-- CONFIDENTIAL INVOICE / RECEIPT MODAL -->
   <div id="invoiceModal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
@@ -1000,6 +817,38 @@
 
   <script>
     (function () {
+      // ===== SUPABASE CONNECTION =====
+      var SUPABASE_URL = 'https://qabzhjspkhfkzhkglqee.supabase.co';
+      var SUPABASE_KEY = 'sb_publishable_uu35Enp-zI0LPxTV6f4qgw_-vzTx15U';
+      var sb = null;
+      try {
+        if (window.supabase && window.supabase.createClient) {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          window.supabaseClient = sb;
+        }
+      } catch (e) {
+        console.warn('Supabase init failed, running offline:', e);
+      }
+
+      function setCloudStatus(ok, label) {
+        var el = document.getElementById('cloudBadge');
+        if (!el) return;
+        el.textContent = label || (ok ? 'Cloud: Synced' : 'Cloud: Local');
+        el.className = 'chip ' + (ok ? 'green' : '');
+      }
+
+      async function pingSupabase() {
+        if (!sb) { setCloudStatus(false, 'Cloud: Local'); return; }
+        try {
+          var res = await sb.from('companies').select('id').limit(1);
+          if (res.error) throw res.error;
+          setCloudStatus(true, 'Cloud: Ready');
+        } catch (e) {
+          setCloudStatus(false, 'Cloud: RLS Locked');
+        }
+      }
+      pingSupabase();
+
       var STORAGE_KEY = 'field_os_v1';
       var ACCOUNTS = {
         owner: { pass: '1234', role: 'owner' },
@@ -1111,7 +960,6 @@
         return s + 's';
       }
 
-      // ===== NAVIGATION =====
       function goTo(screen) {
         document.querySelectorAll('.screen').forEach(function (el) { el.classList.remove('active'); });
         var target = document.getElementById('screen-' + screen);
@@ -1155,7 +1003,6 @@
         if (name === 'truck') renderTruckLogs();
       }
 
-      // ===== AUTH =====
       function quickLogin(roleKey) {
         document.getElementById('loginUser').value = roleKey;
         document.getElementById('loginPass').value = ACCOUNTS[roleKey].pass;
@@ -1202,7 +1049,6 @@
         goTo('login');
       }
 
-      // ===== SHIFT CLOCK IN / OUT =====
       function toggleShift() {
         var now = Date.now();
         if (!store.activeShift) {
@@ -1270,7 +1116,6 @@
         }
       }
 
-      // ===== JOBS LIST =====
       function renderJobs() {
         document.getElementById('jobsDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
         document.getElementById('roleBadge').textContent = session.role === 'owner' ? 'Owner' : (session.name || 'Crew');
@@ -1292,7 +1137,6 @@
         document.getElementById('jobsListActive').innerHTML = active.length ? active.map(renderRow).join('') : '<p class="meta">No active jobs right now.</p>';
       }
 
-      // ===== TRUCK & EQUIPMENT INSPECTION (BOD / EOD) =====
       var truckMode = 'BOD';
 
       function setTruckMode(mode) {
@@ -1442,7 +1286,6 @@
         goTo('job-detail');
       }
 
-      // ===== RECEIPTS (JOBS SCREEN) =====
       function renderReceipts() {
         var sel = document.getElementById('recJob');
         sel.innerHTML = '<option value="">General / No specific job</option>'
@@ -1483,7 +1326,6 @@
         toast('Receipt saved');
       }
 
-      // ===== CREW FIELD CALCULATOR =====
       function calcCrewField() {
         var miles = parseFloat(document.getElementById('fcMiles').value) || 0;
         var mpg = parseFloat(document.getElementById('fcMpg').value) || 0;
@@ -1531,7 +1373,6 @@
         }).join('');
       }
 
-      // ===== JOB DETAIL & TIMERS =====
       function renderJobDetail() {
         var job = getJob(activeJobId);
         if (!job) return;
@@ -1675,7 +1516,6 @@
         toast('Marked ' + job.paid_status);
       }
 
-      // ===== CONFIDENTIAL INVOICE MODAL =====
       function openInvoice() {
         var job = getJob(activeJobId);
         if (!job) return;
@@ -1730,7 +1570,6 @@
         document.body.removeChild(ta);
       }
 
-      // ===== OWNER DASHBOARD HELPERS =====
       function renderOwner() {
         calcOwnerJob();
       }
@@ -1931,7 +1770,6 @@
         reader.readAsText(input.files[0]);
       }
 
-      // Expose all UI handlers globally for inline onclick/oninput handlers
       window.goTo = goTo;
       window.ownerTab = ownerTab;
       window.openOwnerTab = openOwnerTab;
